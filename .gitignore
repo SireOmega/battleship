@@ -1,0 +1,17 @@
+# Build artifacts and compiled binaries
+build/
+battleship
+test_core
+*.o
+*.out
+*.dSYM/
+
+# Language server & editor state
+.cache/
+.zed/
+.vscode/
+
+# macOS metadata
+.DS_Store
+
+.agents/
