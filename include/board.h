@@ -6,17 +6,26 @@
  * so hit resolution can locate the exact Ship struct in O(1) time.
  */
 
+/* Include guard prevents double-inclusion of board.h within a translation unit. */
 #ifndef BOARD_H
 #define BOARD_H
 
 #include <stdbool.h>
 #include "ship.h"
 
+/* --------------------------------------------------------------------------
+ * Grid Dimension & Sentinel Constants
+ * -------------------------------------------------------------------------- */
+
 /** Dimension of the square Battleship grid (10x10: rows 1-10, cols A-J). */
 #define BOARD_SIZE 10
 
 /** Sentinel stored in Board::ship_index when no ship occupies a cell. */
 #define NO_SHIP (-1)
+
+/* --------------------------------------------------------------------------
+ * Grid State & Board Representation
+ * -------------------------------------------------------------------------- */
 
 /**
  * @enum CellState
@@ -41,6 +50,10 @@ typedef struct Board {
     CellState cells[BOARD_SIZE][BOARD_SIZE];  /**< Visual/logical state per cell */
     int ship_index[BOARD_SIZE][BOARD_SIZE];   /**< Index into Player::fleet, or NO_SHIP */
 } Board;
+
+/* --------------------------------------------------------------------------
+ * Board Initialization, Validation & Placement API
+ * -------------------------------------------------------------------------- */
 
 /**
  * @brief Resets all cells to CELL_EMPTY and ship_index entries to NO_SHIP.

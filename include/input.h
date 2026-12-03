@@ -6,12 +6,17 @@
  * string parsing so malformed entries never leave stale characters in stdin.
  */
 
+/* Include guard prevents double-inclusion of input.h within a translation unit. */
 #ifndef INPUT_H
 #define INPUT_H
 
 #include <stdbool.h>
 #include <stddef.h>
 #include "ship.h"
+
+/* --------------------------------------------------------------------------
+ * Input Buffer & Status Types
+ * -------------------------------------------------------------------------- */
 
 /** Fixed buffer size for a single line of terminal input. */
 #define INPUT_BUF_SIZE 64
@@ -26,6 +31,10 @@ typedef enum InputStatus {
     INPUT_ERR_FORMAT, /**< Input did not match expected syntax or range */
     INPUT_ERR_EOF     /**< End-of-file or read error encountered on stdin */
 } InputStatus;
+
+/* --------------------------------------------------------------------------
+ * Line Reading, Parsing & Interactive Prompt API
+ * -------------------------------------------------------------------------- */
 
 /**
  * @brief Reads one line from stdin into buf, stripping trailing newline and

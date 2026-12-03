@@ -6,16 +6,25 @@
  * placement coordinates, orientation, hit count, and sunk status.
  */
 
+/* Include guard prevents double-inclusion of ship.h within a translation unit. */
 #ifndef SHIP_H
 #define SHIP_H
 
 #include <stdbool.h>
+
+/* --------------------------------------------------------------------------
+ * Fleet Configuration Constants
+ * -------------------------------------------------------------------------- */
 
 /** Number of ships in each player's standard Battleship fleet. */
 #define FLEET_SIZE 5
 
 /** Maximum length (including NUL terminator) of a ship's display name. */
 #define SHIP_NAME_MAX 16
+
+/* --------------------------------------------------------------------------
+ * Data Types & Entities
+ * -------------------------------------------------------------------------- */
 
 /**
  * @enum Orientation
@@ -52,6 +61,10 @@ typedef struct Ship {
     int hits;                 /**< Number of unique cells hit so far */
     bool is_sunk;             /**< True once hits == length */
 } Ship;
+
+/* --------------------------------------------------------------------------
+ * Ship Lifecycle & Hit-Tracking API
+ * -------------------------------------------------------------------------- */
 
 /**
  * @brief Returns the specification (name and length) for fleet slot [0..FLEET_SIZE-1].

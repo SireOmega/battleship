@@ -3,6 +3,7 @@
  * @brief Assertion-based C17 unit test suite for Battleship core logic and input parsing.
  */
 
+/* Ensure assert() stays active even in release/optimized builds (-O2). */
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
@@ -11,7 +12,11 @@
 #include "input.h"
 #include "ship.h"
 
+/*
+ * Verifies ship placement boundary checks, overlap rejection, and board invariants.
+ */
 static void test_ship_placement_bounds_and_overlap(void) {
+    /* Allocate a fresh game instance for isolated test state. */
     GameState *game = game_create();
     assert(game != NULL);
 
@@ -36,10 +41,15 @@ static void test_ship_placement_bounds_and_overlap(void) {
     assert(game->players[0].board.ship_index[4][0] == 1);
     assert(board_get_cell(&game->players[0].board, 0, 5) == CELL_EMPTY);
 
+    /* Release heap memory allocated for this test case. */
     game_destroy(game);
 }
 
+/*
+ * Verifies all ShotOutcome branches: miss, hit, sunk, already-tried, and invalid.
+ */
 static void test_attack_outcomes_and_already_tried(void) {
+    /* Allocate a fresh game instance for attack resolution testing. */
     GameState *game = game_create();
     assert(game != NULL);
 
@@ -73,9 +83,13 @@ static void test_attack_outcomes_and_already_tried(void) {
     /* Out-of-bounds target returns SHOT_INVALID. */
     assert(game_fire_shot(game, 0, 10, 0, &sunk_idx) == SHOT_INVALID);
 
+    /* Clean up match state. */
     game_destroy(game);
 }
 
+/*
+ * Verifies coordinate and orientation parsers on valid, empty, and malformed inputs.
+ */
 static void test_coordinate_and_orientation_parsing(void) {
     int row = -1;
     int col = -1;
@@ -86,7 +100,7 @@ static void test_coordinate_and_orientation_parsing(void) {
     assert(input_parse_coord("  b7 ", &row, &col) == INPUT_OK && row == 6 && col == 1);
     assert(input_parse_coord("j10", &row, &col) == INPUT_OK && row == 9 && col == 9);
 
-    /* Invalid coordinates. */
+    /* Invalid coordinates: empty, out-of-range column/row, or trailing/swapped tokens. */
     assert(input_parse_coord("", &row, &col) == INPUT_ERR_EMPTY);
     assert(input_parse_coord("   ", &row, &col) == INPUT_ERR_EMPTY);
     assert(input_parse_coord("K5", &row, &col) == INPUT_ERR_FORMAT);
@@ -95,16 +109,20 @@ static void test_coordinate_and_orientation_parsing(void) {
     assert(input_parse_coord("A1x", &row, &col) == INPUT_ERR_FORMAT);
     assert(input_parse_coord("7B", &row, &col) == INPUT_ERR_FORMAT);
 
-    /* Valid orientations. */
+    /* Valid orientations (case-insensitive with optional padding). */
     assert(input_parse_orientation("h", &orient) == INPUT_OK && orient == ORIENT_HORIZONTAL);
     assert(input_parse_orientation(" V ", &orient) == INPUT_OK && orient == ORIENT_VERTICAL);
 
-    /* Invalid orientations. */
+    /* Invalid orientations: empty, multi-char, or unrecognized letters. */
     assert(input_parse_orientation("", &orient) == INPUT_ERR_EMPTY);
     assert(input_parse_orientation("HV", &orient) == INPUT_ERR_FORMAT);
     assert(input_parse_orientation("X", &orient) == INPUT_ERR_FORMAT);
 }
 
+/*
+ * Verifies turn alternation, sinking an entire 5-ship fleet, victory flags,
+ * and post-game shot rejection.
+ */
 static void test_fleet_sunk_victory_and_turn_alternation(void) {
     GameState *game = game_create();
     assert(game != NULL);
@@ -118,7 +136,7 @@ static void test_fleet_sunk_victory_and_turn_alternation(void) {
     assert(game->current_player == 0);
     assert(game->turn_number == 1);
 
-    /* Test turn alternation. */
+    /* Test turn alternation between Player 1 (0) and Player 2 (1). */
     game_advance_turn(game);
     assert(game->current_player == 1);
     assert(game->turn_number == 2);
@@ -126,7 +144,7 @@ static void test_fleet_sunk_victory_and_turn_alternation(void) {
     assert(game->current_player == 0);
     assert(game->turn_number == 3);
 
-    /* Sink all 5 ships belonging to Player 2. */
+    /* Sink all 5 ships belonging to Player 2 cell by cell. */
     for (int i = 0; i < FLEET_SIZE; i++) {
         int len = game->players[1].fleet[i].length;
         for (int c = 0; c < len; c++) {
@@ -141,6 +159,7 @@ static void test_fleet_sunk_victory_and_turn_alternation(void) {
         }
     }
 
+    /* Confirm defeat status, game_over flag, and winner_index are updated. */
     assert(game_is_player_defeated(&game->players[1]));
     assert(game->game_over);
     assert(game->winner_index == 0);
@@ -151,6 +170,9 @@ static void test_fleet_sunk_victory_and_turn_alternation(void) {
     game_destroy(game);
 }
 
+/*
+ * Test runner entry point executing all unit test suites sequentially.
+ */
 int main(void) {
     test_ship_placement_bounds_and_overlap();
     test_attack_outcomes_and_already_tried();

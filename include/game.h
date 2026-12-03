@@ -6,6 +6,7 @@
  * fleet-sunk victory detection, and strict turn alternation.
  */
 
+/* Include guard prevents double-inclusion of game.h within a translation unit. */
 #ifndef GAME_H
 #define GAME_H
 
@@ -13,11 +14,19 @@
 #include "board.h"
 #include "ship.h"
 
+/* --------------------------------------------------------------------------
+ * Match Configuration Constants
+ * -------------------------------------------------------------------------- */
+
 /** Number of human players in a hot-seat match. */
 #define NUM_PLAYERS 2
 
 /** Maximum length (including NUL terminator) of a player's label. */
 #define PLAYER_NAME_MAX 16
+
+/* --------------------------------------------------------------------------
+ * Shot Outcome & Player/Match State Types
+ * -------------------------------------------------------------------------- */
 
 /**
  * @enum ShotOutcome
@@ -54,6 +63,10 @@ typedef struct GameState {
     bool game_over;              /**< True once either player loses all 5 ships */
     int winner_index;            /**< Winning player index (0 or 1), or -1 while active */
 } GameState;
+
+/* --------------------------------------------------------------------------
+ * Match Lifecycle, Placement & Combat API
+ * -------------------------------------------------------------------------- */
 
 /**
  * @brief Allocates and initializes a new GameState on the heap.

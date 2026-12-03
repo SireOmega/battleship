@@ -7,12 +7,17 @@
  * aligned across 2-column grid cells.
  */
 
+/* Include guard prevents double-inclusion of ui.h within a translation unit. */
 #ifndef UI_H
 #define UI_H
 
 #include <stdbool.h>
 #include "board.h"
 #include "game.h"
+
+/* --------------------------------------------------------------------------
+ * ANSI Escape Sequences & Terminal Symbols
+ * -------------------------------------------------------------------------- */
 
 /** Clear visible screen, scrollback buffer, and move cursor to top-left (Ghostty/xterm). */
 #define ANSI_CLEAR_SCREEN "\x1b[2J\x1b[3J\x1b[H"
@@ -37,6 +42,10 @@
 
 /** UTF-8 encoded fire emoji U+1F525 (renders 2 terminal columns wide in Ghostty). */
 #define UI_HIT_EMOJI "\xF0\x9F\x94\xA5"
+
+/* --------------------------------------------------------------------------
+ * Terminal Rendering & Feedback API
+ * -------------------------------------------------------------------------- */
 
 /**
  * @brief Clears the terminal viewport and scrollback buffer using ANSI CSI escapes.
